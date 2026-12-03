@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import IssueList from '../../components/IssueList.astro';
+import { getIssues } from '../../lib/issues';
+import { SITE_NAME } from '../../lib/site';
+
+const issues = await getIssues();
+const description = 'Every issue of the AI Knowledge Newsletter, newest first.';
+---
+
+<Base title={`Archive · ${SITE_NAME}`} description={description}>
+  <div class="wrap">
+    <p class="kicker">All issues</p>
+    <h1>Archive</h1>
+    <p class="deck">{description}</p>
+    <IssueList issues={issues} />
+  </div>
+</Base>

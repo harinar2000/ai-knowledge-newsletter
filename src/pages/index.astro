@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import BriefList from '../components/BriefList.astro';
+import IssueList from '../components/IssueList.astro';
+import { formatIssueDate, getIssues } from '../lib/issues';
+import { BRIEF } from '../lib/sections';
+import { SITE_DESCRIPTION, SITE_NAME, withBase } from '../lib/site';
+
+const issues = await getIssues();
+const latest = issues[0];
+---
+
+<Base title={SITE_NAME} description={latest?.data.summary ?? SITE_DESCRIPTION}>
+  <div class="wrap">
+    {
+      latest ? (
+        <article class="latest">
+          <p class="kicker">Latest issue</p>
+          <p class="dateline">
+            <time datetime={latest.data.date}>{formatIssueDate(latest.data.date)}</time>
+            <span aria-hidden="true"> · </span>
+            <span>
+              {latest.data.stories.length} {latest.data.stories.length === 1 ? 'story' : 'stories'}
+            </span>
+          </p>
+          <h1>{latest.data.title}</h1>
+          <p class="deck">{latest.data.summary}</p>
+          <div class="brief">
+            <h2>{BRIEF.heading}</h2>
+            <BriefList items={latest.data.brief} />
+          </div>
+          <p class="read-more">
+            <a href={withBase(`/issues/${latest.id}`)}>
+              Read the full issue <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        </article>
+      ) : (
+        <>
+          <h1>No issues yet</h1>
+          <p class="empty">
+            Add a markdown file at <code>src/content/issues/YYYY-MM-DD.md</code>. The format is documented in the README.
+          </p>
+        </>
+      )
+    }
+
+    <section id="archive" aria-labelledby="archive-heading">
+      <div class="section-heading">
+        <h2 id="archive-heading">Archive</h2>
+        <p>
+          {issues.length} {issues.length === 1 ? 'issue' : 'issues'}
+        </p>
+      </div>
+      <IssueList issues={issues} />
+    </section>
+  </div>
+</Base>

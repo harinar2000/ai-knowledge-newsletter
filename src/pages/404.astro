@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_NAME, withBase } from '../lib/site';
+---
+
+<Base title={`Page not found · ${SITE_NAME}`} description="That address is not an issue in the archive." robots="noindex">
+  <div class="wrap">
+    <p class="kicker">404</p>
+    <h1>This page is not in the archive.</h1>
+    <p class="deck">That address does not match an issue. The archive lists every edition that has been published.</p>
+    <p class="read-more">
+      <a href={withBase('/')}>
+        Back to the latest issue <span aria-hidden="true">→</span>
+      </a>
+    </p>
+  </div>
+</Base>

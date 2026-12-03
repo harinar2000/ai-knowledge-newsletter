@@ -1,0 +1,69 @@
+---
+import { pathnameKey, withBase } from '../lib/site';
+
+const path = pathnameKey(Astro.url.pathname);
+const home = pathnameKey('/');
+const archive = pathnameKey('/issues');
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href={withBase('/')} aria-current={path === home ? 'page' : undefined}>
+      <span class="wordmark-name">AI Knowledge</span>
+      <span class="wordmark-kicker">Newsletter</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href={withBase('/issues')} aria-current={path === archive ? 'page' : undefined}>Archive</a>
+      <a href={withBase('/rss.xml')}>RSS</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme" aria-pressed="false">
+        <span class="icon icon-moon">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path
+              d="M16.6 13.4A6.6 6.6 0 0 1 9.8 4.1 7.2 7.2 0 1 0 19.9 14.2a6.6 6.6 0 0 1-3.3-.8Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"></path>
+          </svg>
+        </span>
+        <span class="icon icon-sun">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+            <path
+              d="M12 3.4v1.8M12 18.8v1.8M3.4 12h1.8M18.8 12h1.8M6 6l1.3 1.3M16.7 16.7 18 18M18 6l-1.3 1.3M7.3 16.7 6 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"></path>
+          </svg>
+        </span>
+      </button>
+    </nav>
+  </div>
+</header>
+<script is:inline>
+  (function () {
+    var button = document.getElementById('theme-toggle');
+    if (!button) return;
+
+    function current() {
+      return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    }
+
+    function paint() {
+      var dark = current() === 'dark';
+      button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+
+    paint();
+    button.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch (error) {}
+      paint();
+    });
+  })();
+</script>

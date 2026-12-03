@@ -1,0 +1,161 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import BriefList from '../../components/BriefList.astro';
+import { formatIssueDate, getIssues, storyDateline } from '../../lib/issues';
+import { BRIEF, SECTIONS, SOURCES, TOOLS } from '../../lib/sections';
+import { withBase } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const issues = await getIssues();
+  return issues.map((issue) => ({ params: { id: issue.id } }));
+}
+
+const { id } = Astro.params;
+if (!id) throw new Error('Missing issue id');
+
+const issue = await getEntry('issues', id);
+if (!issue) throw new Error(`Missing issue ${id}`);
+
+const tools = issue.data.tools ?? [];
+const extraSources = issue.data.extraSources ?? [];
+const groups = SECTIONS.map((section) => ({
+  ...section,
+  stories: issue.data.stories.filter((story) => story.section === section.key),
+})).filter((group) => group.stories.length > 0);
+
+const bibliography = [
+  ...issue.data.stories.flatMap((story) =>
+    story.sources.map((source) => ({
+      title: story.headline,
+      site: source.label,
+      date: story.date,
+      url: source.url,
+    })),
+  ),
+  ...extraSources,
+];
+
+const toc = [
+  { id: BRIEF.id, label: BRIEF.heading },
+  ...groups.map((group) => ({ id: group.id, label: group.heading })),
+  ...(tools.length > 0 ? [{ id: TOOLS.id, label: TOOLS.heading }] : []),
+  { id: SOURCES.id, label: SOURCES.heading },
+];
+---
+
+<Base
+  title={issue.data.title}
+  description={issue.data.summary}
+  ogType="article"
+  published={issue.data.date}
+  width="wide"
+>
+  <article class="wrap issue-layout">
+    <header class="issue-hero">
+      <p class="kicker">
+        <time datetime={issue.data.date}>{formatIssueDate(issue.data.date)}</time>
+      </p>
+      <h1>{issue.data.title}</h1>
+      <p class="deck">{issue.data.summary}</p>
+    </header>
+
+    <nav class="toc" aria-label="In this issue">
+      <p class="toc-label">In this issue</p>
+      <ol>
+        {toc.map((item) => (
+          <li>
+            <a href={`#${item.id}`}>{item.label}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <div class="issue-body">
+      <section class="issue-section" id={BRIEF.id}>
+        <h2>{BRIEF.heading}</h2>
+        <div class="brief">
+          <BriefList items={issue.data.brief} />
+        </div>
+        {
+          issue.data.callout && (
+            <aside class="callout">
+              <p class="callout-label">{issue.data.callout.title}</p>
+              <p>{issue.data.callout.body}</p>
+            </aside>
+          )
+        }
+      </section>
+
+      {
+        groups.map((group) => (
+          <section class="issue-section" id={group.id}>
+            <h2>
+              {group.heading}
+              <span class="count">{group.stories.length}</span>
+            </h2>
+            {group.stories.map((story) => (
+              <article class="story">
+                <p class="story-date">{storyDateline(story.date, issue.data.date)}</p>
+                <h3>{story.headline}</h3>
+                <p class="story-summary">{story.summary}</p>
+                <div class="why">
+                  <p class="why-label">Why it matters</p>
+                  <p>{story.why}</p>
+                </div>
+                <p class="story-sources">
+                  <span class="sources-label">{story.sources.length > 1 ? 'Sources' : 'Source'}</span>
+                  {story.sources.map((source) => (
+                    <a href={source.url}>{source.label}</a>
+                  ))}
+                </p>
+              </article>
+            ))}
+          </section>
+        ))
+      }
+
+      {
+        tools.length > 0 && (
+          <section class="issue-section" id={TOOLS.id}>
+            <h2>{TOOLS.heading}</h2>
+            <ul class="tools">
+              {tools.map((tool) => (
+                <li>
+                  <a href={tool.url}>{tool.text}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <section class="issue-section" id={SOURCES.id}>
+        <h2>
+          {SOURCES.heading}
+          <span class="count">{bibliography.length}</span>
+        </h2>
+        <ul class="bibliography">
+          {
+            bibliography.map((source) => (
+              <li>
+                <a href={source.url}>
+                  <span class="bib-title">{source.title}</span>
+                  <span class="bib-meta">
+                    {source.site} · {source.date}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <p class="read-more">
+        <a href={withBase('/issues')}>
+          All issues <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    </div>
+  </article>
+</Base>

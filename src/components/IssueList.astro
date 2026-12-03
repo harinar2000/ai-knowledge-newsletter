@@ -1,0 +1,40 @@
+---
+import { formatIssueDate } from '../lib/issues';
+import { withBase } from '../lib/site';
+
+interface IssueLink {
+  id: string;
+  data: {
+    date: string;
+    title: string;
+    summary: string;
+  };
+}
+
+interface Props {
+  issues: IssueLink[];
+}
+
+const { issues } = Astro.props;
+---
+
+{
+  issues.length === 0 ? (
+    <p class="empty">No issues yet.</p>
+  ) : (
+    <ul class="archive">
+      {issues.map((issue, index) => (
+        <li>
+          <a href={withBase(`/issues/${issue.id}`)}>
+            <span class="archive-when">
+              <time datetime={issue.data.date}>{formatIssueDate(issue.data.date)}</time>
+              {index === 0 && <span class="latest-flag">Latest</span>}
+            </span>
+            <span class="archive-title">{issue.data.title}</span>
+            <span class="archive-summary">{issue.data.summary}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

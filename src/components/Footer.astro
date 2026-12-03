@@ -1,0 +1,12 @@
+---
+import { OWNER, SITE_NAME, withBase } from '../lib/site';
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-name">{SITE_NAME}</p>
+    <p>Prepared for {OWNER}.</p>
+    <p>No analytics, cookies, or third-party trackers. The color theme is saved only in this browser.</p>
+    <p><a href={withBase('/rss.xml')}>RSS feed</a></p>
+  </div>
+</footer>
